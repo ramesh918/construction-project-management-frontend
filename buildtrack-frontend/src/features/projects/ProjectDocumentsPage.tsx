@@ -7,6 +7,7 @@ import { Field } from '../../shared/ui/Field';
 import { Select } from '../../shared/ui/Select';
 import type { ProjectDocumentCategory } from '../../shared/types/project';
 import { downloadFileFromUrl } from '../../shared/api/downloadFile';
+import { Eye, Download, Trash2, FileText } from 'lucide-react';
 
 const CATEGORY_OPTIONS: ProjectDocumentCategory[] = ['blueprint', 'permit', 'contract', 'other'];
 
@@ -102,33 +103,56 @@ export function ProjectDocumentsPage() {
         <ul className="divide-y divide-slate-100">
           {documents.data?.map(doc => (
             <li key={doc.key} className="flex items-center justify-between py-3">
-              <div>
-                <p className="text-sm font-medium text-slate-900">{doc.fileName}</p>
-                <p className="text-xs uppercase tracking-wide text-slate-400">{doc.category}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-500">
+                  <FileText className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-900" title={doc.fileName}>
+                    {doc.fileName}
+                  </p>
+                  <p className="text-xs uppercase tracking-wide text-slate-400">{doc.category}</p>
+                </div>
               </div>
-              <Button
-                variant="danger"
-                disabled={deleteDocument.isPending}
-                onClick={() => {
-                  if (window.confirm(`Delete ${doc.fileName}?`)) {
-                    deleteDocument.mutate(doc.key);
-                  }
-                }}
-              >
-                Delete
-              </Button>
-             <Button
-                variant="primary"
-               onClick={() => window.open(doc.viewUrl, '_blank', 'noopener,noreferrer')}
-              >
-                View
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => downloadFileFromUrl(doc.viewUrl as string, doc.fileName)}
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="View document"
+                  aria-label="View document"
+                  onClick={() => window.open(doc.viewUrl, '_blank', 'noopener,noreferrer')}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
-                Download
-              </Button>
+                  <Eye className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Download document"
+                  aria-label="Download document"
+                  onClick={() => downloadFileFromUrl(doc.viewUrl as string, doc.fileName)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+                >
+                  <Download className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  title="Delete document"
+                  aria-label="Delete document"
+                  disabled={deleteDocument.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Delete ${doc.fileName}?`)) {
+                      deleteDocument.mutate(doc.key);
+                    }
+                  }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+
+
+
             </li>
           ))}
         </ul>
